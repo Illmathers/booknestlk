@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BookNest — Find your next favourite story</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:#FFF9F2;color:#1a1a1a}
+header{background:#0F3D3E;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:10;display:flex;gap:12px;align-items:center;justify-content:space-between}
+header b{font-size:22px}header b span{color:#E9A426}
+nav button{background:transparent;border:1px solid #ffffff55;color:#fff;padding:8px 12px;border-radius:999px;cursor:pointer}
+nav button.active{background:#E9A426;color:#111;border-color:#E9A426}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+.hero{background:#fff;border:1px solid #eee;border-radius:16px;padding:20px}
+.hero h1{margin:0 0 6px;font-size:30px}.hero p{color:#555;margin:0}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.toolbar input,.toolbar select{padding:10px;border:1px solid #ddd;border-radius:10px;flex:1;min-width:140px;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{background:#fff;border:1px solid #eee;border-radius:14px;overflow:hidden}
+.cover{height:150px;display:flex;align-items:center;justify-content:center;font-size:52px;color:#fff;font-weight:900}
+.card .in{padding:12px}.badge{display:inline-block;background:#E9A426;color:#111;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px}
+.badge.new{background:#0F3D3E;color:#fff}.price{font-weight:800;font-size:18px}.old{color:#999;text-decoration:line-through;font-weight:400;font-size:14px}
+.btn{width:100%;padding:10px;border:0;border-radius:10px;cursor:pointer;font-weight:700;margin-top:6px}
+.btn-add{background:#0F3D3E;color:#fff}.btn-wa{background:#25D366}.btn-del{background:#ffecec;color:#b00}
+.admin{background:#fff;border:1px solid #eee;border-radius:16px;padding:16px}
+.admin label{font-size:13px;font-weight:700;display:block;margin:12px 0 4px}
+.admin input,.admin textarea,.admin select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;font-size:15px}
+.admin textarea{min-height:90px}.small{color:#666;font-size:13px}
+table{width:100%;border-collapse:collapse;margin-top:12px}td,th{border-bottom:1px solid #eee;padding:8px;text-align:left;font-size:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:999px;display:none;z-index:99}
+</style></head>
+<body>
+<header><b>Book<span>Nest</span></b><nav><button id="tabShop" class="active" onclick="show('shop')">Shop</button><button id="tabAdmin" onclick="show('admin')">Admin</button></nav></header>
+<div class="wrap" id="shopView">
+<div class="hero"><h1>Find your next favourite story</h1><p>Sinhala novels, hand-picked. Order on WhatsApp — Cash on Delivery in Sri Lanka.</p></div>
+<div class="toolbar"><input id="q" placeholder="Search — දුර්ගා, කස්තුරි, Durga..." oninput="render()"><select id="genre" onchange="render()"><option value="">All genres</option><option>Novel</option><option>Fantasy</option><option>Thriller</option><option>Romance</option></select></div>
+<div id="grid" class="grid"></div>
+<p class="small">Cart: <span id="cartCount">0</span> items — tap Add to Cart, then Order on WhatsApp to send your order.</p>
+</div>
+<div class="wrap" id="adminView" style="display:none">
+<div class="admin"><h2 style="margin:0">Add New Book — Copy-Paste Admin</h2><p class="small">1. Open a book page 2. Copy Title / Author / Price 3. Paste here 4. Save. No HTML needed.</p>
+<label>Title (Sinhala + English) *</label><input id="fTitle" placeholder="e.g. දුර්ගා | Durga">
+<label>Author *</label><input id="fAuthor" placeholder="e.g. සමීර ඒකනායක">
+<label>Publisher</label><input id="fPublisher" placeholder="e.g. Paramee">
+<label>Genre</label><select id="fGenre"><option>Novel</option><option>Fantasy</option><option>Thriller</option><option>Romance</option><option>Poetry</option></select>
+<label>Original Price Rs. *</label><input id="fOrig" type="number" placeholder="1500">
+<label>Sale Price Rs.</label><input id="fSale" type="number" placeholder="1200">
+<label>Pages</label><input id="fPages" type="number" placeholder="341">
+<label>ISBN</label><input id="fIsbn" placeholder="978...">
+<label>Description</label><textarea id="fDesc" placeholder="Short description in your own words"></textarea>
+<button class="btn btn-add" onclick="saveBook()">Save Book → Appears on Shop</button>
+<p class="small" id="msg"></p>
+<h3>Manage Books</h3><div id="manage"></div>
+</div></div>
+<div class="toast" id="toast">Book added!</div>
+<script>
+const seeded=[
+{id:'s1',title:'දුර්ගා | Durga',author:'සමීර ඒකනායක — Sameera Ekanayake',pub:'Paramee Printers and Publishers',genre:'Thriller',orig:1500,sale:1200,pages:341,isbn:'9789557468266',desc:'A fast-moving thriller weaving suspense, love, hate and mystery across different times and places, with short connected chapters that keep the reader hooked.',color:'#7C3AED',isNew:true,seed:true},
+{id:'s2',title:'කස්තුරි | Kasthuri',author:'කාංචනා අලහප්පෙරුම — Kanchana Alahapperuma',pub:'Saraswee Publications',genre:'Novel',orig:2450,sale:1960,pages:400,isbn:'9786249281745',desc:'A mysterious story around a protective thread that was not broken, but loosened — untying is not the same as breaking.',color:'#0E7490',isNew:true,seed:true},
+{id:'s3',title:'සැඟවුණු සෙවණැල්ල | Sangawunu Sewanalla',author:'Isurujith Upekshana Anuhas',pub:'Mathaka Publishers',genre:'Fantasy',orig:1800,sale:1440,pages:384,isbn:'9786246523015',desc:'What if you woke up and your shadow was gone? A Sri Lankan fantasy about a hidden company that trades in dreams and a secret city.',color:'#B45309',isNew:false,seed:true},
+];
+let books=JSON.parse(localStorage.getItem('booknest_books')||'null')||seeded;
+let cart=JSON.parse(localStorage.getItem('booknest_cart')||'[]');
+function save(){localStorage.setItem('booknest_books',JSON.stringify(books));localStorage.setItem('booknest_cart',JSON.stringify(cart));}
+function show(v){document.getElementById('shopView').style.display=v==='shop'?'block':'none';document.getElementById('adminView').style.display=v==='admin'?'block':'none';document.getElementById('tabShop').className=v==='shop'?'active':'';document.getElementById('tabAdmin').className=v==='admin'?'active':'';render();renderManage();}
+function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2200)}
+function render(){
+ let q=(document.getElementById('q').value||'').toLowerCase(),g=document.getElementById('genre').value;
+ let list=books.filter(b=>(!q||(b.title+' '+b.author).toLowerCase().includes(q))&&(!g||b.genre===g));
+ document.getElementById('grid').innerHTML=list.map(b=>`<div class="card"><div class="cover" style="background:${b.color}">${b.title.trim().charAt(0)}</div><div class="in">${b.isNew?'<span class="badge new">NEW</span> ':''}<span class="badge">-${Math.round((1-b.sale/b.orig)*100)}%</span><h3 style="margin:8px 0 4px">${b.title}</h3><p style="margin:0;color:#555;font-size:14px">${b.author}</p><p style="margin:6px 0;color:#777;font-size:13px">${b.genre} • ${b.pub} • ${b.pages} pages</p><p style="margin:4px 0;color:#555;font-size:13px">${b.desc}</p><p class="price">Rs. ${b.sale.toLocaleString()} <span class="old">Rs. ${b.orig.toLocaleString()}</span></p><button class="btn btn-add" onclick="addCart('${b.id}')">Add to Cart</button><button class="btn btn-wa" onclick="orderWA('${b.id}')">Order on WhatsApp</button>${b.seed?'':'<button class="btn btn-del" onclick="delBook(\''+b.id+'\')">Delete</button>'}</div></div>`).join('')||'<p>No books found. Try another search.</p>';
+ document.getElementById('cartCount').textContent=cart.length;
+}
+function addCart(id){cart.push(id);save();render();toast('Added to cart');}
+function orderWA(id){let b=books.find(x=>x.id===id);let msg=encodeURIComponent('Hi BookNest! I want to order: '+b.title+' by '+b.author+' — Rs.'+b.sale);window.open('https://wa.me/94719448899?text='+msg,'_blank');}
+function saveBook(){
+ let t=document.getElementById('fTitle').value.trim(),a=document.getElementById('fAuthor').value.trim(),o=+document.getElementById('fOrig').value;
+ if(!t||!a||!o){document.getElementById('msg').textContent='Please fill Title, Author and Original Price.';return;}
+ let s=+document.getElementById('fSale').value||o;
+ let colors=['#0F766E','#7C3AED','#B45309','#BE185D','#1D4ED8'];
+ let b={id:'b'+Date.now(),title:t,author:a,pub:document.getElementById('fPublisher').value,genre:document.getElementById('fGenre').value,orig:o,sale:s,pages:+document.getElementById('fPages').value||'',isbn:document.getElementById('fIsbn').value,desc:document.getElementById('fDesc').value,color:colors[Math.floor(Math.random()*colors.length)],isNew:true,seed:false};
+ books.unshift(b);save();render();renderManage();toast('Book added!');show('shop');
+ ['fTitle','fAuthor','fPublisher','fOrig','fSale','fPages','fIsbn','fDesc'].forEach(i=>document.getElementById(i).value='');
+}
+function delBook(id){if(!confirm('Delete this book?'))return;books=books.filter(b=>b.id!==id);save();render();renderManage();}
+function renderManage(){document.getElementById('manage').innerHTML='<table><tr><th>Title</th><th>Price</th><th></th></tr>'+books.map(b=>`<tr><td>${b.title}<br><small>${b.author}</small></td><td>Rs. ${b.sale}</td><td>${b.seed?'Seeded — cannot delete':'<button onclick="delBook(\''+b.id+'\')">Delete</button>'}</td></tr>`).join('')+'</table>';}
+render();renderManage();
+</script></body></html>
